@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chrono-Bolides : accéléré, freiné ou uniforme ?</title>
+<meta name="claude:search" content="Jeu de physique en ligne pour élèves de collège. On observe une chronophotographie de huit objets (fusée, voiture, ballon, vélo…) et on choisit si le mouvement est accéléré, freiné ou uniforme. Style jeu vidéo coloré avec score, combos, confettis et sons. Ressemble à un quiz arcade sur la vitesse.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b0a45;--bg2:#4a1596;--pink:#ff3d9a;--cyan:#22e0ff;--yellow:#ffd23f;--lime:#7bff5a;--ink:#1b0a45;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-weight:600;background:radial-gradient(circle at 20% 0,var(--bg2),var(--bg) 60%) var(--bg)}
+.wrap{max-width:640px;margin:0 auto;padding:14px}
+h1,.dsp{font-family:Bungee,Impact,sans-serif;font-weight:400}
+h1{font-size:clamp(34px,10vw,56px);line-height:1;margin:18px 0 10px;color:var(--yellow);text-shadow:4px 4px 0 var(--pink)}
+p{font-size:18px;line-height:1.4;margin:10px 0}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:Bungee,Impact,sans-serif;font-size:14px}
+.chip{background:rgba(255,255,255,.13);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.bars{display:flex;gap:4px;margin:10px 0 12px}
+.bars i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
+.bars .on{background:var(--yellow)}.bars .ok{background:var(--lime)}
+.box{position:relative;overflow:hidden;border:4px solid #fff;border-radius:18px;box-shadow:0 0 0 4px var(--pink),0 10px 0 4px rgba(0,0,0,.35)}
+.cap{margin:16px 2px 0;font-size:16px;opacity:.9}
+.o{position:absolute;font-size:30px;line-height:1;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scaleX(var(--s,1))}
+.g{opacity:.6}.m{z-index:2;filter:drop-shadow(0 0 10px var(--yellow))}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.b{font-family:Bungee,Impact,sans-serif;font-size:13px;line-height:1.2;color:var(--ink);border:0;border-radius:16px;padding:12px 4px;min-height:84px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.b span{display:block;font-size:28px;margin-bottom:2px}
+.b:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.b:disabled{opacity:.35;filter:grayscale(.7);cursor:default}
+.A{background:var(--pink)}.D{background:var(--cyan)}.U{background:var(--yellow)}
+.big{font-family:Bungee,Impact,sans-serif;font-size:18px;color:var(--ink);background:var(--lime);border:0;border-radius:16px;padding:14px 22px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);box-shadow:none;font-size:13px;padding:8px 14px;margin-top:12px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-size:17px;line-height:1.35;min-height:62px}
+.fb.ok{background:rgba(123,255,90,.2)}.fb.no{background:rgba(255,61,154,.28)}
+.hint{display:flex;align-items:flex-end;gap:6px;height:96px;margin-top:12px;padding:8px 10px 0;border-radius:12px;background:rgba(0,0,0,.25)}
+.hint i{flex:1;background:var(--cyan);border-radius:6px 6px 0 0}
+.hl{font-size:14px;margin-top:10px;opacity:.85}
+.pop{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;font-family:Bungee,Impact,sans-serif;font-size:clamp(28px,9vw,50px);color:var(--yellow);text-shadow:3px 3px 0 var(--pink);animation:pop 1.1s both}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}25%{transform:scale(1.15) rotate(3deg);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.cf{position:fixed;width:10px;height:14px;border-radius:2px;z-index:20;pointer-events:none}
+.stars{font-size:54px;letter-spacing:6px;margin:6px 0}
+.center{text-align:center}
+.dir{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;padding:3px 14px;border-radius:999px;background:rgba(27,10,69,.75);color:#fff;font-family:Bungee,Impact,sans-serif;font-size:12px;pointer-events:none}
+.dir b{font-weight:400;font-size:28px;line-height:1;color:var(--yellow)}
+.dir.r,.dir.l{top:8px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.dir.r b{order:2}
+.dir.u,.dir.d{left:8px;top:8px;flex-direction:column;gap:0;border-radius:16px;padding:6px 10px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section id="intro" class="center">
+  <div style="font-size:64px">🚀 🚗 ⚽ 🐢</div>
+  <h1>Chrono-Bolides</h1>
+  <p>Huit objets ont été photographiés pendant leur course. Sur chaque image, une photo est prise à intervalles de temps réguliers.</p>
+  <p>Observe l’espacement entre les positions, puis choisis le bon mouvement. Enchaîne les bonnes réponses pour lancer un combo !</p>
+  <button class="big" id="go">C’est parti !</button>
+</section>
+
+<section id="game" hidden>
+  <div class="hud"><span class="chip" id="lv"></span><span class="chip" id="cb"></span><span class="chip" id="sc"></span><button class="chip" id="snd" aria-label="Couper le son" style="border:0;color:#fff;cursor:pointer;font-size:16px">🔊</button></div>
+  <div class="bars" id="bars"></div>
+  <div class="box" id="stagebox"><div id="stage" style="position:relative"></div></div>
+  <div class="cap" id="cap"></div>
+  <div class="btns">
+    <button class="b A" data-k="A"><span>🚀</span>Accéléré</button>
+    <button class="b D" data-k="D"><span>🛑</span>Freiné</button>
+    <button class="b U" data-k="U"><span>➡️</span>Uniforme</button>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div id="hintbox" hidden><div class="hl">Distance parcourue entre deux photos successives :</div><div class="hint" id="hint"></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <button class="big ghost" id="hb">💡 Indice (−25 pts)</button>
+    <button class="big" id="nx" hidden style="margin-top:12px;flex:1"></button>
+  </div>
+</section>
+
+<section id="end" class="center" hidden>
+  <h1>Terminé !</h1>
+  <div class="stars" id="stars"></div>
+  <p class="dsp" id="rank" style="font-size:22px;color:var(--cyan)"></p>
+  <p id="fin"></p>
+  <button class="big" id="again">Rejouer</button>
+</section>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const L=[
+ {e:"🚀",t:"Une fusée quitte la Terre.",k:"A",d:"u",r:-45,bg:"linear-gradient(#0b0630,#4a1596)"},
+ {e:"🐢",t:"Une tortue traverse le chemin.",k:"U",d:"r",bg:"linear-gradient(#8aeaff 65%,#58c451 65%)"},
+ {e:"🚗",t:"Une voiture arrive près d’un feu tricolore.",k:"D",d:"l",bg:"linear-gradient(#8aeaff 55%,#4b4b5e 55%)"},
+ {e:"🍎",t:"Une pomme se détache de l’arbre.",k:"A",d:"d",bg:"linear-gradient(#8aeaff,#d6ffb8)"},
+ {e:"🚆",t:"Un train file sur une ligne droite.",k:"U",d:"l",bg:"linear-gradient(#ffd8a8 60%,#7a5a3a 60%)"},
+ {e:"⚽",t:"Un ballon roule sur la pelouse.",k:"D",d:"r",bg:"linear-gradient(#8aeaff 45%,#3fbf4a 45%)"},
+ {e:"🛹",t:"Un skateur descend une grande pente.",k:"A",d:"r",bg:"linear-gradient(#ff9a5a,#ffd23f 70%,#c4572a 70%)"},
+ {e:"🚲",t:"Un cycliste arrête de pédaler dans la rue.",k:"D",d:"r",bg:"linear-gradient(#b8f0ff 55%,#6b6b80 55%)"}
+];
+const T={
+ A:"Les écarts entre les images grandissent : l’objet va de plus en plus vite. C’est un mouvement accéléré.",
+ D:"Les écarts diminuent : l’objet ralentit. C’est un mouvement freiné (ou décéléré).",
+ U:"Les écarts sont tous égaux : la vitesse ne change pas. C’est un mouvement uniforme."};
+const f=t=>.25*t+.75*t*t;
+const pos=(k,t)=>k=="A"?f(t):k=="D"?1-f(1-t):t;
+const xy=(d,p)=>d=="r"?[6+88*p,55]:d=="l"?[94-88*p,55]:d=="u"?[50,90-80*p]:[50,10+80*p];
+let i,score,combo,err,tot,done,hinted,raf,mv,AC,mute=false;
+
+function tone(fr,du,ty,at,v){
+  if(mute)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(at||0);
+    o.type=ty||"square";o.frequency.value=fr;
+    g.gain.setValueAtTime(v||.1,s);g.gain.exponentialRampToValueAtTime(.001,s+du);
+    o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+du);
+  }catch(e){}
+}
+const sWin=c=>{[523,659,784,1047].forEach((n,j)=>tone(n,.18,"square",j*.09));if(c>1)[1319,1568].forEach((n,j)=>tone(n,.2,"triangle",.4+j*.1))};
+const sBad=()=>{tone(180,.25,"sawtooth",0,.14);tone(120,.3,"sawtooth",.12,.14)};
+const sEnd=()=>[523,659,784,659,784,1047,1319].forEach((n,j)=>tone(n,.22,"square",j*.11));
+
+function show(id){["intro","game","end"].forEach(s=>$("#"+s).hidden=s!=id)}
+function sprite(e,x,y,c,r){
+  const s=document.createElement("span");
+  s.className="o "+c;s.textContent=e;
+  s.style.left=x+"%";s.style.top=y+"%";
+  if(r)s.style.setProperty("--r",r+"deg");
+  if(e=="🚲")s.style.setProperty("--s",-1);
+  return s;
+}
+function hud(){
+  $("#lv").textContent="Niveau "+(i+1)+"/8";
+  $("#sc").textContent="⭐ "+score;
+  $("#cb").textContent=combo>1?"🔥 ×"+combo:"🔥 –";
+  $("#bars").innerHTML=L.map((_,n)=>"<i class='"+(n<i?"ok":n==i?"on":"")+"'></i>").join("");
+}
+function start(){i=0;score=0;combo=0;tot=0;show("game");load()}
+function load(){
+  const o=L[i],st=$("#stage");
+  err=0;hinted=false;done=false;cancelAnimationFrame(raf);
+  st.style.height=(o.d=="u"||o.d=="d"?300:190)+"px";
+  st.style.background=o.bg;st.innerHTML="";
+  for(let n=0;n<8;n++){const[x,y]=xy(o.d,pos(o.k,n/7));st.append(sprite(o.e,x,y,"g",o.r))}
+  mv=null;
+  const ar={r:"→",l:"←",u:"↑",d:"↓"}[o.d],dr=document.createElement("div");
+  dr.className="dir "+o.d;
+  dr.innerHTML="<b>"+ar+"</b><small>"+(o.d=="r"||o.d=="l"?"Sens du mouvement":"Sens")+"</small>";
+  st.append(dr);
+  $("#cap").textContent="📸 "+o.t+" Une photo toutes les 0,5 s.";
+  document.querySelectorAll(".b").forEach(b=>b.disabled=false);
+  const fb=$("#fb");fb.className="fb";fb.textContent="À toi de jouer : regarde l’espacement des images.";
+  $("#hintbox").hidden=true;$("#nx").hidden=true;$("#hb").hidden=false;
+  hud();
+}
+function bars(){
+  const o=L[i];
+  $("#hint").innerHTML=Array.from({length:7},(_,n)=>{
+    const g=pos(o.k,(n+1)/7)-pos(o.k,n/7);
+    return "<i style='height:"+Math.round(g*380)+"px'></i>";
+  }).join("");
+  $("#hintbox").hidden=false;
+}
+function boom(){
+  const r=$("#stagebox").getBoundingClientRect(),cols=["#ff3d9a","#22e0ff","#ffd23f","#7bff5a","#fff"];
+  const n=matchMedia("(prefers-reduced-motion:reduce)").matches?12:60;
+  for(let j=0;j<n;j++){
+    const c=document.createElement("i");c.className="cf";
+    c.style.left=(r.left+r.width/2)+"px";c.style.top=(r.top+r.height/2)+"px";
+    c.style.background=cols[j%5];document.body.append(c);
+    const a=Math.random()*6.28,d=120+Math.random()*220;
+    c.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+160)+"px) rotate("+Math.random()*720+"deg)",opacity:0}],{duration:900+Math.random()*700,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>c.remove();
+  }
+}
+function popup(txt){
+  const p=document.createElement("div");p.className="pop";p.textContent=txt;
+  $("#stagebox").append(p);setTimeout(()=>p.remove(),1150);
+}
+function play(){
+  const o=L[i],st=$("#stage");
+  mv=sprite(o.e,0,0,"m",o.r);st.append(mv);
+  const t0=performance.now(),D=2600;
+  (function s(now){
+    const t=Math.min(((now-t0)%(D+600))/D,1),[x,y]=xy(o.d,pos(o.k,t));
+    mv.style.left=x+"%";mv.style.top=y+"%";raf=requestAnimationFrame(s);
+  })(t0);
+}
+function answer(k,btn){
+  if(done)return;
+  const o=L[i],fb=$("#fb");
+  if(k==o.k){
+    done=true;
+    const first=err==0;combo=first?combo+1:0;
+    let p=Math.max(20,100-40*err-(hinted?25:0));
+    if(first&&combo>1)p+=25*(combo-1);
+    score+=p;
+    document.querySelectorAll(".b").forEach(b=>b.disabled=b.dataset.k!=k);
+    fb.className="fb ok";
+    fb.innerHTML="<b>+"+p+" pts"+(combo>1?" · 🔥 combo ×"+combo:"")+"</b><br>"+T[o.k];
+    popup(["SUPER !","GÉNIAL !","BRAVO !","PARFAIT !"][Math.floor(Math.random()*4)]);
+    boom();sWin(combo);bars();play();
+    $("#hb").hidden=true;
+    const nx=$("#nx");nx.hidden=false;nx.textContent=i<7?"Niveau suivant":"Voir mon score";
+    hud();
+  }else{
+    err++;tot++;combo=0;btn.disabled=true;sBad();hud();
+    const sb=$("#stagebox");sb.classList.remove("shake");void sb.offsetWidth;sb.classList.add("shake");
+    fb.className="fb no";
+    fb.textContent=err>1?"Raté encore ! Regarde les barres de l’indice : elles montrent les écarts.":"Oups, pas celui-là ! Compare l’écart entre les premières et les dernières images.";
+    if(err>1){hinted=true;bars()}
+  }
+}
+function finish(){
+  cancelAnimationFrame(raf);show("end");sEnd();boom();
+  const s=tot<=1?3:tot<=4?2:1;
+  $("#stars").textContent="⭐".repeat(s)+"☆".repeat(3-s);
+  $("#rank").textContent=s==3?"Maître des vitesses !":s==2?"Pilote d’élite !":"Apprenti chrono-pilote";
+  $("#fin").textContent="Score : "+score+" points · "+tot+(tot>1?" erreurs":" erreur");
+}
+document.querySelectorAll(".b").forEach(b=>b.onclick=()=>answer(b.dataset.k,b));
+$("#go").onclick=start;$("#again").onclick=start;
+$("#nx").onclick=()=>{if(i<7){i++;load()}else finish()};
+$("#hb").onclick=()=>{if(!done){hinted=true;bars();tone(880,.1,"triangle")}};
+$("#snd").onclick=e=>{mute=!mute;e.currentTarget.textContent=mute?"🔇":"🔊";e.currentTarget.setAttribute("aria-label",mute?"Activer le son":"Couper le son")};
+</script>
+</body>
+</html>
